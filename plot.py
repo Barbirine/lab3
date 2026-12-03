@@ -1,21 +1,25 @@
-# Строит graph.png по файлу timings.csv (его создаёт ./lab --compare).
-# Запуск: python3 plot.py   (нужна библиотека matplotlib)
-import csv
+# Рисует график по файлу timings.csv (его создаёт ./lab --compare).
+# Запуск: python3 plot.py
 import matplotlib.pyplot as plt
 
-sizes, bubble, heap = [], [], []
-with open("timings.csv") as f:
-    for row in csv.DictReader(f):
-        sizes.append(int(row["size"]))
-        bubble.append(float(row["bubble_ms"]))
-        heap.append(float(row["heap_ms"]))
+sizes = []
+bubble = []
+heap = []
 
-plt.figure(figsize=(10, 6))
+file = open("timings.csv")
+file.readline()                      # первая строка - названия столбцов, пропускаем
+for line in file:
+    parts = line.split(",")          # делим строку по запятым
+    sizes.append(int(parts[0]))
+    bubble.append(float(parts[1]))
+    heap.append(float(parts[2]))
+file.close()
+
 plt.plot(sizes, bubble, "o-", label="Пузырьковая")
 plt.plot(sizes, heap, "s-", label="Пирамидальная")
-plt.title("Сортировка дека на двусвязном списке\nСреднее пяти запусков для каждого размера")
+plt.title("Сортировка дека: среднее из пяти запусков")
 plt.xlabel("Количество чисел")
 plt.ylabel("Среднее время, мс")
-plt.grid(True, alpha=0.3)
+plt.grid(True)
 plt.legend()
-plt.savefig("graph.png", dpi=150)
+plt.savefig("graph.png")

@@ -4,100 +4,84 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define SIZES_COUNT 8
-#define REPEATS 5       /* сколько раз повторяем замер для усреднения */
-
-/* Создать файл с count случайными числами от -10000 до 10000 */
-static int create_data(const char *name, int count)
+/* Создаёт файл name, в котором count случайных чисел от -10000 до 10000 */
+void create_data(char *name, int count)
 {
     FILE *file = fopen(name, "w");
     if (file == NULL) {
-        return 0;
+        return;
     }
-    int success = 1;
     for (int i = 0; i < count; i++) {
-        if (fprintf(file, "%d ", rand() % 20001 - 10000) < 0) {
-            success = 0;
-        }
+        fprintf(file, "%d ", rand() % 20001 - 10000);
     }
-    if (fputc('\n', file) == EOF) {
-        success = 0;
-    }
-    if (fclose(file) != 0) {
-        success = 0;
-    }
-    return success;
+    fprintf(file, "\n");
+    fclose(file);
 }
 
-/* Прочитать файл в дек, отсортировать и вернуть время сортировки в мс.
-   Возвращает -1 при ошибке. Чтение файла в измерение не входит. */
-static double measure(const char *name, int use_heap)
+/*
+ * Читает числа из файла в новый дек, сортирует и возвращает
+ * время сортировки в миллисекундах. use_heap: 1 - пирамидальная, 0 - пузырёк.
+ * Если что-то не получилось, возвращает -1.
+ */
+double measure(char *name, int use_heap)
 {
     FILE *file = fopen(name, "r");
     if (file == NULL) {
         return -1;
     }
-    Deque deque = {0};
+    Deque deque;
+    init_deque(&deque);
     int status = read_numbers(file, &deque);
     fclose(file);
     if (status != READ_OK) {
         return -1;
     }
-    clock_t start = clock();
-    int success = 1;
-    if (use_heap) {
-        success = heap_sort(&deque);
+
+    clock_t start = clock();            /* засекаем время */
+    if (use_heap == 1) {
+        heap_sort(&deque);
     } else {
         bubble_sort(&deque);
     }
-    clock_t finish = clock();
+    clock_t finish = clock();           /* останавливаем */
+
     clear_deque(&deque);
-    if (!success) {
-        return -1;
-    }
-    return (double)(finish - start) * 1000.0 / CLOCKS_PER_SEC;
+    return (double)(finish - start) * 1000 / CLOCKS_PER_SEC;   /* в миллисекундах */
 }
 
-int compare_sorts(void)
+void compare_sorts(void)
 {
-    int sizes[SIZES_COUNT] = {100, 200, 400, 800, 1600, 3200, 6400, 12800};
+    int sizes[8] = {100, 200, 400, 800, 1600, 3200, 6400, 12800};
+
     FILE *csv = fopen("timings.csv", "w");
     if (csv == NULL) {
-        fprintf(stderr, "Не удалось создать timings.csv.\n");
-        return 0;
+        printf("Не удалось создать timings.csv\n");
+        return;
     }
     fprintf(csv, "size,bubble_ms,heap_ms\n");
-    srand(42);      /* одинаковые данные при каждом запуске */
-    puts("Количество\tПузырёк, мс\tПирамидальная, мс");
+    srand(42);      /* чтобы случайные числа были одинаковыми при каждом запуске */
+    printf("Количество\tПузырёк, мс\tПирамидальная, мс\n");
 
-    for (int i = 0; i < SIZES_COUNT; i++) {
-        char name[40];
-        snprintf(name, sizeof(name), "data_%d.txt", sizes[i]);
-        if (!create_data(name, sizes[i])) {
-            fprintf(stderr, "Не удалось создать файл %s.\n", name);
-            fclose(csv);
-            return 0;
-        }
-        double bubble_total = 0;
-        double heap_total = 0;
-        for (int repeat = 0; repeat < REPEATS; repeat++) {
+    for (int i = 0; i < 8; i++) {
+        char name[50];
+        sprintf(name, "data_%d.txt", sizes[i]);   /* например data_100.txt */
+        create_data(name, sizes[i]);
+
+        double bubble_sum = 0;
+        double heap_sum = 0;
+        for (int k = 0; k < 5; k++) {             /* 5 повторов, потом среднее */
             double bubble_time = measure(name, 0);
             double heap_time = measure(name, 1);
             if (bubble_time < 0 || heap_time < 0) {
-                fprintf(stderr, "Ошибка измерения для %s.\n", name);
+                printf("Ошибка измерения для %s\n", name);
                 fclose(csv);
-                return 0;
+                return;
             }
-            bubble_total += bubble_time;
-            heap_total += heap_time;
+            bubble_sum = bubble_sum + bubble_time;
+            heap_sum = heap_sum + heap_time;
         }
-        double bubble_avg = bubble_total / REPEATS;
-        double heap_avg = heap_total / REPEATS;
-        printf("%d\t\t%.4f\t\t%.4f\n", sizes[i], bubble_avg, heap_avg);
-        fprintf(csv, "%d,%.4f,%.4f\n", sizes[i], bubble_avg, heap_avg);
+        printf("%d\t\t%.4f\t\t%.4f\n", sizes[i], bubble_sum / 5, heap_sum / 5);
+        fprintf(csv, "%d,%.4f,%.4f\n", sizes[i], bubble_sum / 5, heap_sum / 5);
     }
-    if (fclose(csv) != 0) {
-        return 0;
-    }
-    return 1;
+    fclose(csv);
 }

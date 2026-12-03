@@ -3,10 +3,7 @@
 
 #include "deque.h"
 
-/* Сортировка пузырьком. Меняет числа местами прямо в деке. */
-void bubble_sort(Deque *deque);
-
-/* Пирамидальная сортировка. Возвращает 1 при успехе, 0 если не хватило памяти. */
-int heap_sort(Deque *deque);
+void bubble_sort(Deque *deque);   /* сортировка пузырьком */
+void heap_sort(Deque *deque);     /* пирамидальная сортировка */
 
 #endif

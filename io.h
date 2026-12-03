@@ -4,27 +4,16 @@
 #include <stdio.h>
 #include "deque.h"
 
-/* Результаты read_numbers */
-#define READ_OK     1    /* числа прочитаны */
-#define READ_EOF    0    /* ввод закончился, ничего не прочитано */
-#define READ_ERROR (-1)  /* пустая строка, не число, число не из int, мало памяти */
+/* Что может вернуть read_numbers */
+#define READ_OK 1        /* числа прочитаны */
+#define READ_EOF 0       /* ввод закончился, ничего не прочитано */
+#define READ_ERROR -1    /* ошибка: пустая строка, не число, число не из int */
 
-/* Читает одну строку с числами через пробел и кладёт числа в дек */
-int read_numbers(FILE *file, Deque *deque);
-
-/* Печатает числа дека через пробел и в конце ставит перенос строки */
-int print_numbers(FILE *file, const Deque *deque);
-
-/* Записывает ряд в result.txt, сортирует пузырьком, записывает ещё раз */
-int process_numbers(Deque *deque);
-
-/* Выводит на экран исходный и отсортированный ряды из файла */
-int show_file(const char *name);
-
-/* Спрашивает, повторять ли работу: возвращает 1, если введена "1" */
-int repeat_input(void);
-
-/* Обрабатывает запуск с аргументами (--file имя или --compare) */
-int run_arguments(int argc, char **argv);
+int read_numbers(FILE *file, Deque *deque);   /* прочитать строку чисел в дек */
+void print_numbers(FILE *file, Deque *deque); /* напечатать числа дека в строку */
+int process_numbers(Deque *deque);            /* записать в result.txt, отсортировать, записать снова */
+int show_file(char *name);                    /* показать два ряда из файла */
+int repeat_input(void);                       /* спросить, повторять ли: 1 - да */
+int run_arguments(int argc, char **argv);     /* запуск с аргументами */
 
 #endif

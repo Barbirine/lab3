@@ -1,16 +1,22 @@
-CC = cc
-CFLAGS = -std=c11 -Wall -Wextra -O2
-OBJECTS = main.o deque.o sort.o io.o compare.o
-HEADERS = deque.h sort.h io.h compare.h
+CFLAGS = -Wall -Wextra
 
-# Сборка программы из объектных файлов
-lab: $(OBJECTS)
-	$(CC) $(CFLAGS) $(OBJECTS) -o lab
+lab: main.o deque.o sort.o io.o compare.o
+	cc $(CFLAGS) main.o deque.o sort.o io.o compare.o -o lab
 
-# Каждый .c компилируется отдельно в свой .o
-%.o: %.c $(HEADERS)
-	$(CC) $(CFLAGS) -c $< -o $@
+main.o: main.c io.h deque.h
+	cc $(CFLAGS) -c main.c
 
-.PHONY: clean
+deque.o: deque.c deque.h
+	cc $(CFLAGS) -c deque.c
+
+sort.o: sort.c sort.h deque.h
+	cc $(CFLAGS) -c sort.c
+
+io.o: io.c io.h deque.h sort.h compare.h
+	cc $(CFLAGS) -c io.c
+
+compare.o: compare.c compare.h io.h deque.h sort.h
+	cc $(CFLAGS) -c compare.c
+
 clean:
 	rm -f *.o lab
