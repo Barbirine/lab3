@@ -2,7 +2,6 @@
 
 int main(int argc, char **argv)
 {
-    /* Если запустили с аргументами (--file или --compare), работаем один раз */
     if (argc > 1) {
         return run_arguments(argc, argv);
     }
@@ -17,7 +16,7 @@ int main(int argc, char **argv)
 
         if (status == READ_EOF) {
             printf("\n");
-            return 0;                 /* ввод закончился (Ctrl+D) */
+            return 0;                
         }
         if (status == READ_OK) {
             printf("Исходный ряд: ");
@@ -29,8 +28,14 @@ int main(int argc, char **argv)
             } else {
                 printf("Ошибка записи в файл result.txt\n");
             }
-        } else {
-            printf("Ошибка ввода. Нужны целые числа через пробел.\n");
+        } 
+        else if (status == READ_LIMIT_ERROR) 
+        {
+    printf("Ошибка: число выходит за пределы типа int.\n");
+        } 
+        else 
+        {
+    printf("Ошибка ввода. Нужны целые числа через пробел.\n");
         }
         clear_deque(&deque);
 

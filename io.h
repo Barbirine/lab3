@@ -4,10 +4,11 @@
 #include <stdio.h>
 #include "deque.h"
 
-/* Что может вернуть read_numbers */
+
 #define READ_OK 1        /* числа прочитаны */
 #define READ_EOF 0       /* ввод закончился, ничего не прочитано */
 #define READ_ERROR -1    /* ошибка: пустая строка, не число, число не из int */
+#define READ_LIMIT_ERROR -2 /* превышен лимит int */
 
 int read_numbers(FILE *file, Deque *deque);   /* прочитать строку чисел в дек */
 void print_numbers(FILE *file, Deque *deque); /* напечатать числа дека в строку */
